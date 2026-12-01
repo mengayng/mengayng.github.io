@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>轻应用中心 · 工作台</title>
+<style>  :root{
+    --blue:#2b6cf6;
+    --blue-deep:#1f5ad4;
+    --icon:#4a5580;
+    --ink:#1f2430;
+    --ink-2:#3d4353;
+    --muted:#8b92a4;
+    --line:#eceef2;
+    --bg:#f5f6f8;
+    --card:#ffffff;
+    --radius:6px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit;color:inherit;}
+
+  /* ============ 顶部导航 ============ */
+  .app-header{
+    position:sticky;top:0;z-index:60;
+    height:64px;
+    display:flex;align-items:center;gap:22px;
+    padding:0 22px;
+    background:#f7f8fb;
+    background-image:linear-gradient(100deg,#f8f9fc 0%,#f4f6fb 55%,#f8f9fc 100%);
+    border-bottom:1px solid #e9ebf1;
+  }
+  .app-header::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:repeating-linear-gradient(114deg,rgba(30,45,80,.028) 0 1px,transparent 1px 9px);
+  }
+  .app-header > *{position:relative;z-index:1;}
+
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
+  .brand-mark{
+    width:32px;height:32px;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#3a4a80,#171d38 72%);
+    display:grid;place-items:center;
+    box-shadow:0 2px 6px rgba(23,29,56,.22);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.1;}
+  .brand-text b{font-size:17px;letter-spacing:.4px;color:#1b2242;font-weight:700;}
+  .brand-text em{font-style:normal;font-size:9px;letter-spacing:1.6px;color:#868da1;transform:scale(.96);transform-origin:left center;}
+
+  .main-nav{display:flex;align-items:center;gap:2px;margin-left:12px;}
+  .main-nav a{
+    position:relative;display:block;padding:0 14px;height:64px;line-height:64px;
+    font-size:15px;color:#414757;text-decoration:none;
+    transition:color .18s;white-space:nowrap;cursor:pointer;
+  }
+  .main-nav a:hover{color:var(--blue);}
+  .main-nav a.active{color:var(--blue);font-weight:600;}
+  .main-nav a.active::after{
+    content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:12px;
+    width:24px;height:3px;border-radius:3px;background:var(--blue);
+  }
+  .main-nav a.ai{color:#2f6bd8;font-weight:600;}
+
+  .header-search{
+    margin-left:auto;position:relative;width:250px;flex:0 1 250px;
+  }
+  .header-search input{
+    width:100%;height:36px;border-radius:18px;border:1px solid #e5e8f0;
+    background:#fff;padding:0 38px 0 15px;font-size:13px;color:var(--ink);
+    outline:none;transition:.18s;
+  }
+  .header-search input::placeholder{color:#a8adbd;}
+  .header-search input:focus{border-color:#a9c2f8;box-shadow:0 0 0 3px rgba(43,108,246,.10);}
+  .header-search .hs-icon{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:#9aa1b3;pointer-events:none;}
+
+  .header-tools{display:flex;align-items:center;gap:2px;}
+  .icon-btn{
+    width:34px;height:34px;border:0;background:transparent;border-radius:6px;
+    display:grid;place-items:center;color:#5a6076;cursor:pointer;transition:.16s;
+  }
+  .icon-btn:hover{background:#eef2fb;color:var(--blue);}
+  .icon-btn.dl{width:auto;padding:0 10px;gap:6px;display:flex;align-items:center;font-size:13px;}
+
+  .user-chip{
+    display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border-radius:20px;
+    cursor:pointer;transition:.16s;margin-left:4px;
+  }
+  .user-chip:hover{background:#eef2fb;}
+  .avatar{
+    width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(145deg,#5f93ee,#2b6cf6);color:#fff;font-size:13px;font-weight:600;
+  }
+  .user-chip span{font-size:13.5px;color:#2f3546;}
+  .user-chip .caret{color:#8b92a4;}
+
+  /* ============ 页面主体 ============ */
+  .page{padding:14px 20px 40px;}
+  .panel{
+    max-width:1256px;margin:0 auto;background:var(--card);
+    border:1px solid #edeef3;border-radius:var(--radius);
+    box-shadow:0 1px 3px rgba(31,36,48,.04);
+    padding:18px 26px 24px;
+    min-height:calc(100vh - 146px);
+  }
+
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:6px;}
+  .search-box{position:relative;width:420px;max-width:52vw;}
+  .search-box input{
+    width:100%;height:38px;border-radius:4px;border:1px solid #e3e6ee;background:#fff;
+    padding:0 60px 0 36px;font-size:13px;outline:none;transition:.18s;color:var(--ink);
+  }
+  .search-box input::placeholder{color:#a8adbd;}
+  .search-box input:focus{border-color:#a9c2f8;box-shadow:0 0 0 3px rgba(43,108,246,.09);}
+  .search-box .s-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#9aa1b3;pointer-events:none;}
+  .search-box kbd{
+    position:absolute;right:10px;top:50%;transform:translateY(-50%);
+    font-family:inherit;font-size:11px;color:#a3a8ba;border:1px solid #e6e8f0;border-radius:3px;
+    padding:1px 5px;background:#fafbfd;
+  }
+
+  .toolbar-right{display:flex;align-items:center;gap:16px;}
+  .switch-label{display:flex;align-items:center;gap:8px;font-size:13px;color:#3d4353;cursor:pointer;user-select:none;}
+  .switch{
+    width:38px;height:21px;border-radius:11px;background:#dadee8;position:relative;
+    transition:.2s;flex:0 0 auto;
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:.2s;
+  }
+  .switch.on{background:var(--blue);}
+  .switch.on::after{left:19px;}
+
+  .open-mode{position:relative;}
+  .open-mode-btn{
+    display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:4px;
+    border:1px solid transparent;background:transparent;font-size:13px;color:#3d4353;cursor:pointer;transition:.16s;
+  }
+  .open-mode-btn:hover{background:#eef2fb;border-color:#e2eafb;color:var(--blue);}
+  .open-mode-menu{
+    position:absolute;right:0;top:38px;min-width:150px;padding:5px;border-radius:6px;
+    background:#fff;border:1px solid #e8eaf1;box-shadow:0 8px 24px rgba(24,30,48,.12);
+    display:none;z-index:30;
+  }
+  .open-mode.open .open-mode-menu{display:block;}
+  .open-mode-menu button{
+    display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;background:transparent;
+    border-radius:4px;font-size:13px;color:#3d4353;cursor:pointer;text-align:left;
+  }
+  .open-mode-menu button:hover{background:#f2f6fe;color:var(--blue);}
+  .open-mode-menu .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid #cfd4e0;display:grid;place-items:center;flex:0 0 auto;}
+  .open-mode-menu .checked .dot{border-color:var(--blue);}
+  .open-mode-menu .checked .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);}
+
+  /* ============ 分组 ============ */
+  .groups{padding-top:4px;}
+  .group{margin-top:16px;}
+  .group-head{
+    display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;user-select:none;
+  }
+  .group-head:hover .group-title{color:var(--blue);}
+  .group-bar{width:3px;height:15px;border-radius:1px;background:#2c6fdb;flex:0 0 auto;}
+  .group-title{font-size:15px;font-weight:600;color:#1f2430;letter-spacing:.2px;transition:color .16s;}
+  .group-count{font-size:12px;color:#a8adbd;margin-left:2px;}
+  .group-chevron{color:#8b92a4;transition:transform .22s;}
+  .group.collapsed .group-chevron{transform:rotate(-90deg);}
+  .group-body{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));
+    gap:2px;padding:8px 0 2px 12px;
+  }
+  .group.collapsed .group-body{display:none;}
+
+  /* 图标：去底色，回归截图里的蓝灰线性图标 */
+  .app-item{
+    position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;
+    padding:12px 6px 10px;border-radius:6px;border:1px solid transparent;background:transparent;
+    cursor:pointer;transition:.18s;
+  }
+  .app-item:hover{background:#f5f7fb;border-color:#e9ecf3;}
+  .app-icon{
+    width:46px;height:46px;border-radius:0;display:grid;place-items:center;
+    color:var(--icon);background:transparent;transition:color .18s,transform .18s;
+  }
+  .app-item:hover .app-icon{color:var(--blue);transform:translateY(-1px);}
+  .app-name{
+    font-size:13px;color:#2c3140;line-height:1.2;text-align:center;
+    max-width:96px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .app-item:hover .app-name{color:var(--blue);}
+
+  /* 无权限 / 未发布 */
+  .app-item.dimmed{opacity:.5;filter:grayscale(.7);}
+  .app-item.dimmed:hover{opacity:.85;filter:grayscale(.25);}
+  .app-tag{
+    display:inline-block;margin-top:-3px;font-size:10px;line-height:1;padding:3px 5px;border-radius:3px;
+    background:#f4f5f8;color:#8b92a4;border:1px solid #e7e9ef;white-space:nowrap;
+  }
+  .app-tag.off{background:#f4f5f8;color:#9aa1b3;border-color:#e9ebf1;}
+
+  /* 悬浮提示卡 */
+  .app-tip{
+    position:fixed;z-index:90;width:262px;padding:13px 14px;border-radius:6px;
+    background:#fff;border:1px solid #e8eaf1;box-shadow:0 12px 30px rgba(24,30,48,.14);
+    opacity:0;visibility:hidden;transform:translateY(4px);transition:.16s;pointer-events:none;
+  }
+  .app-tip.show{opacity:1;visibility:visible;transform:none;pointer-events:auto;}
+  .app-tip .tip-head{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+  .app-tip .tip-icon{
+    width:32px;height:32px;border-radius:6px;display:grid;place-items:center;flex:0 0 auto;
+    color:var(--blue);background:#eef3fe;border:1px solid #dfe8fb;
+  }
+  .app-tip .tip-title{font-size:13.5px;font-weight:600;color:#1f2430;line-height:1.3;}
+  .app-tip .tip-code{font-size:11px;color:#a3a8ba;margin-top:2px;letter-spacing:.3px;}
+  .app-tip .tip-intro{font-size:12px;line-height:1.6;color:#5d6478;margin:0 0 9px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .app-tip .tip-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .badge{font-size:11px;line-height:1;padding:4px 7px;border-radius:3px;border:1px solid transparent;}
+  .badge.pub{background:#eff7f1;color:#3d8b55;border-color:#d8ecde;}
+  .badge.draft{background:#fdf7ea;color:#a9852f;border-color:#f2e5c6;}
+  .badge.offline{background:#f4f5f8;color:#7d8496;border-color:#e8eaf0;}
+  .badge.scope{background:#eff3fb;color:#4a567e;border-color:#e0e7f4;}
+  .app-tip .tip-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #f1f2f6;padding-top:9px;}
+  .app-tip .tip-link{border:0;background:transparent;color:var(--blue);font-size:12px;cursor:pointer;padding:0;}
+  .app-tip .tip-link:hover{text-decoration:underline;}
+  .app-tip .tip-time{font-size:11px;color:#a8adbd;}
+
+  /* 空状态 */
+  .empty{
+    display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    padding:70px 0 80px;color:#9aa1b3;font-size:13px;
+  }
+  .empty.show{display:flex;}
+  .empty svg{color:#c9cedd;}
+
+  /* ============ 详情抽屉 ============ */
+  .scrim{
+    position:fixed;inset:0;background:rgba(20,25,40,.26);z-index:70;opacity:0;visibility:hidden;transition:.24s;
+  }
+  .scrim.show{opacity:1;visibility:visible;}
+  .drawer{
+    position:fixed;top:0;right:0;height:100%;width:404px;max-width:94vw;z-index:80;
+    background:#fff;box-shadow:-12px 0 40px rgba(20,25,40,.14);
+    transform:translateX(102%);transition:transform .28s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;
+  }
+  .drawer.open{transform:none;}
+  .drawer-head{padding:18px 20px 14px;border-bottom:1px solid #f0f1f6;display:flex;align-items:flex-start;gap:12px;}
+  .drawer-head .dh-icon{
+    width:46px;height:46px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
+    color:var(--blue);background:#eef3fe;border:1px solid #dfe8fb;
+  }
+  .drawer-head h3{margin:2px 0 4px;font-size:16px;color:#1f2430;}
+  .drawer-head .dh-code{font-size:11.5px;color:#a3a8ba;letter-spacing:.4px;}
+  .drawer-close{margin-left:auto;border:0;background:transparent;color:#9aa1b3;cursor:pointer;border-radius:4px;padding:4px;}
+  .drawer-close:hover{background:#f4f6fa;color:#5a6076;}
+  .drawer-body{padding:16px 20px 24px;overflow:auto;flex:1;}
+  .field{margin-bottom:16px;}
+  .field .flabel{font-size:11.5px;color:#9aa1b3;margin-bottom:5px;letter-spacing:.4px;}
+  .field .fvalue{font-size:13.5px;color:#2c3140;line-height:1.65;word-break:break-all;}
+  .field .fvalue.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:#4a5063;}
+  .drawer-foot{padding:14px 20px;border-top:1px solid #f0f1f6;display:flex;gap:10px;background:#fcfcfe;}
+  .btn{
+    height:36px;padding:0 16px;border-radius:4px;font-size:13.5px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;transition:.16s;
+  }
+  .btn.primary{background:var(--blue);color:#fff;box-shadow:0 4px 10px rgba(43,108,246,.22);}
+  .btn.primary:hover{background:var(--blue-deep);}
+  .btn.ghost{background:#fff;border-color:#e3e6ee;color:#4a5063;}
+  .btn.ghost:hover{border-color:#b9cdf8;color:var(--blue);background:#f7faff;}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none;filter:none;}
+
+  /* ============ Toast ============ */
+  .toast-wrap{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;}
+  .toast{
+    padding:9px 16px;border-radius:6px;background:rgba(30,36,52,.92);color:#fff;font-size:13px;
+    box-shadow:0 10px 24px rgba(20,25,40,.2);opacity:0;transform:translateY(8px);transition:.22s;
+    display:flex;align-items:center;gap:7px;
+  }
+  .toast.show{opacity:1;transform:none;}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:1080px){
+    .main-nav a{padding:0 10px;font-size:14px;}
+    .header-search{width:190px;flex:0 1 190px;}
+  }
+  @media (max-width:860px){
+    .main-nav,.header-tools{display:none;}
+    .header-search{margin-left:auto;}
+    .panel{padding:16px;}
+    .search-box{width:100%;max-width:none;}
+    .toolbar{align-items:flex-start;}
+    .group-body{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));padding-left:6px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+        <path d="M4 16c3.2-6.4 8-9.6 16-9.6-3.2 6.4-8 9.6-16 9.6z" fill="#fff" opacity=".92"/>
+        <path d="M4 16.4c3.6 1.8 7.2 1.6 10.6-.6" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".7"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <b>轻应用中心</b>
+      <em>LIGHT&nbsp;APP&nbsp;CENTER</em>
+    </div>
+  </div>
+
+  <nav class="main-nav">
+    <a data-nav="首页">首页</a>
+    <a data-nav="事务中心">事务中心</a>
+    <a data-nav="应用中心" class="active">应用中心</a>
+    <a data-nav="小君AI" class="ai">小君AI</a>
+    <a data-nav="AI市场">AI市场</a>
+  </nav>
+
+  <div class="header-search">
+    <input id="headerSearch" type="text" placeholder="搜不到?搜一下" autocomplete="off" />
+    <svg class="hs-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>
+    </svg>
+  </div>
+
+  <div class="header-tools">
+    <button class="icon-btn" title="首页">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg>
+    </button>
+    <button class="icon-btn" title="消息">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14a3 3 0 0 1-3 3H8l-4 3V6a2 2 0 0 1 2-2h11a3 3 0 0 1 3 3v7z"/></svg>
+    </button>
+    <button class="icon-btn dl" title="下载中心">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 11l4 4 4-4"/><path d="M4 18h16"/></svg>
+      <span>下载中心</span>
+    </button>
+  </div>
+
+  <div class="user-chip" title="刘梦阳 · 信息技术部">
+    <div class="avatar">刘</div>
+    <span>刘梦阳</span>
+    <svg class="caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+  </div>
+</header>
+
+<main class="page">
+  <section class="panel">
+    <div class="toolbar">
+      <div class="search-box">
+        <svg class="s-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/>
+        </svg>
+        <input id="mainSearch" type="text" placeholder="输入应用关键词搜索" autocomplete="off" />
+        <kbd>/</kbd>
+      </div>
+      <div class="toolbar-right">
+        <label class="switch-label" id="showAllLabel">
+          <span>显示无权限应用</span>
+          <span class="switch" id="showAllSwitch" role="switch" aria-checked="false"></span>
+        </label>
+        <div class="open-mode" id="openMode">
+          <button class="open-mode-btn" id="openModeBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+            <span id="openModeText">打开方式</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="open-mode-menu" id="openModeMenu">
+            <button data-mode="blank" class="checked"><span class="dot"></span>新窗口打开</button>
+            <button data-mode="self"><span class="dot"></span>当前窗口打开</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="groups" id="groups"></div>
+
+    <div class="empty" id="empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <div>没有匹配的轻应用，换个关键词试试</div>
+    </div>
+  </section>
+</main>
+
+<div class="app-tip" id="appTip"></div>
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="dh-icon" id="dhIcon"></div>
+    <div>
+      <h3 id="dhName">—</h3>
+      <div class="dh-code" id="dhCode">—</div>
+    </div>
+    <button class="drawer-close" id="drawerClose" title="关闭">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot">
+    <button class="btn primary" id="drawerOpen">打开应用</button>
+  </div>
+</aside>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+/* ============================================================
+   1. 图标库（线性图标，stroke=currentColor）
+   ============================================================ */
+const ICONS = {
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  inbox: '<path d="M5 4h14l2 7v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-6l2-7z"/><path d="M3 12h4l2 3h6l2-3h4"/>',
+  users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.4 2.7-5.2 6-5.2s6 1.8 6 5.2"/><path d="M16 5.6a3 3 0 0 1 0 5.6"/><path d="M18 13.8c2 .9 3 2.5 3 5.2"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.6"/><rect x="14" y="3" width="7" height="5" rx="1.6"/><rect x="14" y="12" width="7" height="9" rx="1.6"/><rect x="3" y="16" width="7" height="5" rx="1.6"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.3-2.9 7.7-7 9-4.1-1.3-7-4.7-7-9V6l7-3z"/><path d="M9 12l2.1 2.1L15.2 10"/>',
+  database: '<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/>',
+  phone: '<rect x="5" y="2.5" width="14" height="19" rx="2.4"/><path d="M10 18.5h4"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h4"/>',
+  megaphone: '<path d="M4 10.2v3.6l12 5V5.2l-12 5z"/><path d="M16 8.6a4 4 0 0 1 0 6.8"/><path d="M7.5 12.6V19"/>',
+  doc: '<path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6z"/><path d="M13 3v6h6"/><path d="M9 14h6M9 17h4"/>',
+  chart: '<path d="M3 20h18"/><path d="M7 20v-6M12 20V7M17 20v-9"/>',
+  linechart: '<path d="M3 17l5-5 4 3 6-7.5"/><path d="M3 21h18"/><circle cx="18" cy="7.5" r="1.4" fill="currentColor" stroke="none"/>',
+  cloud: '<path d="M7.2 18.5a4.2 4.2 0 0 1 .5-8.4 5.6 5.6 0 0 1 10.7 1.5 3.5 3.5 0 0 1-.6 6.9H7.2z"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M4.6 7.6l2.1 1.2M17.3 15.2l2.1 1.2M4.6 16.4l2.1-1.2M17.3 8.8l2.1-1.2"/>',
+  key: '<circle cx="8" cy="12" r="3.2"/><path d="M11.2 12H21M18 12v3M15 12v2.4"/>',
+  folder: '<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M9.5 9.5V20M16 9.5V20"/>',
+  alert: '<path d="M12 4l9 16H3l9-16z"/><path d="M12 10v4M12 17h.01"/>',
+  target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+  bag: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.2A2.2 2.2 0 0 1 11.2 3h1.6A2.2 2.2 0 0 1 15 5.2V7"/><path d="M3 12h18"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/>',
+  sparkle: '<path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3z"/><path d="M18.5 16.5l.7 1.9 1.8.6-1.8.6-.7 1.9-.7-1.9-1.8-.6 1.8-.6.7-1.9z"/>',
+  robot: '<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13.4" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13.4" r="1.1" fill="currentColor" stroke="none"/><path d="M2.5 12v3M21.5 12v3"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  userCard: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.1"/><path d="M6 16.2c0-1.7 1.3-2.6 3-2.6s3 .9 3 2.6"/><path d="M15 10h3.6M15 13.6h2.6"/>',
+  book: '<path d="M4 5a2 2 0 0 1 2-2h13v18H6a2 2 0 0 1-2-2V5z"/><path d="M8.5 3v18"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/>',
+  cube: '<path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2l8-4.4z"/><path d="M4 7.2l8 4.4 8-4.4M12 11.6V21"/>',
+  pin: '<path d="M12 21s6-5.3 6-10a6 6 0 1 0-12 0c0 4.7 6 10 6 10z"/><circle cx="12" cy="11" r="2.2"/>',
+  beaker: '<path d="M8 3h8M9.5 3v6L5 18.2A1.8 1.8 0 0 0 6.6 21h10.8a1.8 1.8 0 0 0 1.6-2.8L14.5 9V3"/><path d="M7 15h10"/>'
+};
+function svgIcon(name, size){
+  const p = ICONS[name] || ICONS.cube;
+  const s = size || 24;
+  return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+}
+
+/* ============================================================
+   2. 数据（对应 light_app_records / light_app_user_rel）
+   scope: 1-自己可见 2-部分部门或人可见 3-全员可见
+   status: 0-未发布 1-已发布 2-已下线
+   ============================================================ */
+const ME = { id: 1001, name: '刘梦阳', dept: '信息技术部' };
+
+const APPS = [
+  /* —— 数字办公 —— */
+  { id: 1101, name: '办公', icon: 'monitor', group: '数字办公', code: 'OA_PORTAL', intro: '统一办公入口，聚合待办、公文、审批与日程。', contact: '张岚', domain: 'https://oa.example.com/portal', scope: 3, status: 1, createdBy: 2001, createdAt: '2025-03-11 09:20' },
+  { id: 1102, name: '总裁信箱', icon: 'inbox', group: '数字办公', code: 'MAILBOX_CEO', intro: '面向全体员工的意见直达通道，支持匿名投递与办理跟踪。', contact: '周敏', domain: 'https://oa.example.com/ceo-box', scope: 3, status: 1, createdBy: 2001, createdAt: '2025-03-14 14:02' },
+  { id: 1103, name: '信息发布', icon: 'megaphone', group: '数字办公', code: 'INFO_PUBLISH', intro: '公司公告、通知与制度发布的统一出口。', contact: '李思远', domain: 'https://oa.example.com/notice', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-04-02 10:35' },
+  { id: 1104, name: '督办中心', icon: 'clipboard', group: '数字办公', code: 'SUPERVISE', intro: '重点事项立项、跟踪、办结与超期预警。', contact: '王珩', domain: 'https://oa.example.com/supervise', scope: 2, allowedUsers: [1001, 1002, 1003], status: 1, createdBy: 2003, createdAt: '2025-04-18 16:40' },
+  { id: 1105, name: '钉钉历史数据', icon: 'cloud', group: '数字办公', code: 'DINGTALK_ARCHIVE', intro: '历史审批与考勤数据归档查询。', contact: '陈默', domain: 'https://data.example.com/dingtalk', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-05-06 11:10' },
+  { id: 1106, name: '周报', icon: 'doc', group: '数字办公', code: 'WEEKLY_REPORT', intro: '周报填写、汇总与部门看板。', contact: '张岚', domain: 'https://oa.example.com/weekly', scope: 3, status: 1, createdBy: 2001, createdAt: '2025-05-12 09:05' },
+  { id: 1107, name: '智慧办公', icon: 'sparkle', group: '数字办公', code: 'SMART_OFFICE', intro: 'AI 辅助写作、会议纪要与知识检索。', contact: '刘梦阳', domain: 'https://ai.example.com/office', scope: 3, status: 1, createdBy: 1001, createdAt: '2025-06-01 15:22' },
+  { id: 1108, name: '工具', icon: 'gear', group: '数字办公', code: 'TOOLBOX', intro: '常用小工具集合：编码转换、格式处理、二维码等。', contact: '刘梦阳', domain: 'https://tool.example.com', scope: 3, status: 1, createdBy: 1001, createdAt: '2025-06-08 10:00' },
+  { id: 1109, name: '会议室预定', icon: 'calendar', group: '数字办公', code: 'MEETING_ROOM', intro: '会议室资源查看、预定与冲突提醒。', contact: '周敏', domain: 'https://oa.example.com/meeting', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-06-20 13:45' },
+  { id: 1110, name: '用印申请', icon: 'key', group: '数字办公', code: 'SEAL_APPLY', intro: '电子用印在线申请与审批留痕。', contact: '王珩', domain: 'https://oa.example.com/seal', scope: 2, allowedUsers: [1002, 1004], status: 1, createdBy: 2002, createdAt: '2025-07-01 09:30' },
+  { id: 1111, name: '差旅报销', icon: 'bag', group: '数字办公', code: 'EXPENSE', intro: '差旅申请、票据上传与报销进度查询。', contact: '李思远', domain: 'https://fin.example.com/expense', scope: 3, status: 1, createdBy: 2003, createdAt: '2025-07-09 17:12' },
+
+  /* —— 人力资源 —— */
+  { id: 1201, name: '人力资源', icon: 'users', group: '人力资源', code: 'HR_PORTAL', intro: '人事服务大厅：证明开具、假期查询、异动办理。', contact: '何雨', domain: 'https://hr.example.com', scope: 3, status: 1, createdBy: 2004, createdAt: '2025-03-20 10:15' },
+  { id: 1202, name: '用户中心', icon: 'userCard', group: '人力资源', code: 'USER_CENTER', intro: '个人档案、组织关系与账号权限自助管理。', contact: '陈默', domain: 'https://uc.example.com', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-03-25 11:40' },
+  { id: 1203, name: '招聘协同', icon: 'target', group: '人力资源', code: 'RECRUIT', intro: '岗位需求、面试安排与候选人流转。', contact: '何雨', domain: 'https://hr.example.com/recruit', scope: 2, allowedUsers: [1002, 1005], status: 1, createdBy: 2004, createdAt: '2025-04-11 14:30' },
+  { id: 1204, name: '培训学堂', icon: 'book', group: '人力资源', code: 'TRAINING', intro: '合规必修课、业务课程与学时统计。', contact: '何雨', domain: 'https://learn.example.com', scope: 3, status: 1, createdBy: 2004, createdAt: '2025-05-19 09:50' },
+  { id: 1205, name: '薪酬查询', icon: 'table', group: '人力资源', code: 'SALARY', intro: '个人薪资单、个税明细与社保公积金查询。', contact: '何雨', domain: 'https://hr.example.com/salary', scope: 2, allowedUsers: [1002, 1003, 1006], status: 1, createdBy: 2004, createdAt: '2025-06-05 16:05' },
+  { id: 1206, name: '考勤打卡', icon: 'clock', group: '人力资源', code: 'ATTENDANCE', intro: '外勤打卡、补卡申请与考勤异常处理。', contact: '张岚', domain: 'https://hr.example.com/attendance', scope: 3, status: 1, createdBy: 2001, createdAt: '2025-06-12 08:20' },
+
+  /* —— 合规管理 —— */
+  { id: 1301, name: '全面风险管理', icon: 'shield', group: '合规管理', code: 'ERM', intro: '风险识别、评估矩阵与整改台账一体化管理。', contact: '孙桐', domain: 'https://risk.example.com', scope: 3, status: 1, createdBy: 2005, createdAt: '2025-04-07 10:10' },
+  { id: 1302, name: '反洗钱监测', icon: 'alert', group: '合规管理', code: 'AML', intro: '可疑交易预警、尽职调查与报送管理。', contact: '孙桐', domain: 'https://risk.example.com/aml', scope: 2, allowedUsers: [1003, 1007], status: 1, createdBy: 2005, createdAt: '2025-04-22 15:35' },
+  { id: 1303, name: '合规检查单', icon: 'clipboard', group: '合规管理', code: 'COMP_CHECK', intro: '检查任务下发、取证材料上传与结论归档。', contact: '孙桐', domain: 'https://risk.example.com/check', scope: 3, status: 1, createdBy: 2005, createdAt: '2025-05-08 13:00' },
+  { id: 1304, name: '制度文库', icon: 'book', group: '合规管理', code: 'POLICY_LIB', intro: '全量制度检索、版本对照与失效提示。', contact: '李思远', domain: 'https://policy.example.com', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-05-27 09:15' },
+  { id: 1305, name: '交易权限管理', icon: 'key', group: '合规管理', code: 'TRADE_AUTH', intro: '交易权限申请、审批与到期自动回收。', contact: '刘梦阳', domain: 'https://risk.example.com/auth', scope: 2, allowedUsers: [1001, 1003], status: 1, createdBy: 1001, createdAt: '2025-07-15 10:45' },
+
+  /* —— 营销 —— */
+  { id: 1401, name: '服务宝', icon: 'phone', group: '营销', code: 'SERVICE_BAO', intro: '客户服务工单、回访与满意度管理移动端。', contact: '吴迪', domain: 'https://crm.example.com/service', scope: 3, status: 1, createdBy: 2006, createdAt: '2025-03-30 11:00' },
+  { id: 1402, name: '信息池', icon: 'database', group: '营销', code: 'INFO_POOL', intro: '客户线索池与商机流转分配。', contact: '吴迪', domain: 'https://crm.example.com/pool', scope: 3, status: 1, createdBy: 2006, createdAt: '2025-04-15 10:25' },
+  { id: 1403, name: '客户渠道分析', icon: 'chart', group: '营销', code: 'CHANNEL_ANA', intro: '渠道开户量、留存与佣金的月度拆解。', contact: '刘梦阳', domain: 'https://bi.example.com/channel', scope: 2, allowedUsers: [1001, 1006], status: 1, createdBy: 1001, createdAt: '2025-06-18 14:20' },
+  { id: 1404, name: '财务', icon: 'table', group: '营销', code: 'FINANCE', intro: '收支台账、发票与预算执行情况。', contact: '李思远', domain: 'https://fin.example.com', scope: 3, status: 1, createdBy: 2003, createdAt: '2025-06-25 09:40' },
+  { id: 1405, name: '服务产品平台', icon: 'cube', group: '营销', code: 'PRODUCT_PLATFORM', intro: '服务产品上架、定价与签约链路配置。', contact: '吴迪', domain: 'https://product.example.com', scope: 3, status: 1, createdBy: 2006, createdAt: '2025-07-03 16:55' },
+  { id: 1406, name: '客户画像', icon: 'target', group: '营销', code: 'CUSTOMER_TAG', intro: '客户标签体系与持仓偏好洞察。', contact: '吴迪', domain: 'https://bi.example.com/tag', scope: 2, allowedUsers: [1006, 1008], status: 1, createdBy: 2006, createdAt: '2025-07-20 10:05' },
+
+  /* —— 数据服务 —— */
+  { id: 1501, name: 'QBI', icon: 'linechart', group: '数据服务', code: 'QBI', intro: '自助取数、看板搭建与订阅推送。', contact: '陈默', domain: 'https://bi.example.com/qbi', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-03-08 09:00' },
+  { id: 1502, name: '数据中心', icon: 'database', group: '数据服务', code: 'DATA_HUB', intro: '主数据目录、血缘与质量监控。', contact: '陈默', domain: 'https://data.example.com/hub', scope: 3, status: 1, createdBy: 2002, createdAt: '2025-03-18 13:20' },
+  { id: 1503, name: '资讯中台', icon: 'globe', group: '数据服务', code: 'NEWS_MID', intro: '行情资讯聚合、标签清洗与分发。', contact: '刘梦阳', domain: 'https://data.example.com/news', scope: 3, status: 1, createdBy: 1001, createdAt: '2025-05-22 15:10' },
+  { id: 1504, name: '指标字典', icon: 'layers', group: '数据服务', code: 'METRIC_DICT', intro: '指标口径统一说明与责任人维护。', contact: '刘梦阳', domain: 'https://data.example.com/metric', scope: 3, status: 1, createdBy: 1001, createdAt: '2025-06-30 11:30' },
+  { id: 1505, name: '报表订阅', icon: 'layers', group: '数据服务', code: 'REPORT_SUB', intro: '报表按周期自动推送至邮箱/钉钉。', contact: '陈默', domain: 'https://bi.example.com/sub', scope: 1, status: 0, createdBy: 1001, createdAt: '2025-08-02 09:12' },
+
+  /* —— 运营 —— */
+  { id: 1601, name: '运营中心', icon: 'dashboard', group: '运营', code: 'OPS_CENTER', intro: '业务指标日报、告警与大屏入口。', contact: '王珩', domain: 'https://ops.example.com', scope: 3, status: 1, createdBy: 2003, createdAt: '2025-03-05 10:00' },
+  { id: 1602, name: '平台管理', icon: 'gear', group: '运营', code: 'PLATFORM_ADMIN', intro: '轻应用配置、发布与可见范围维护。', contact: '刘梦阳', domain: 'https://admin.example.com/lightapp', scope: 1, status: 1, createdBy: 1001, createdAt: '2025-07-28 14:00' },
+  { id: 1603, name: 'IT管理', icon: 'monitor', group: '运营', code: 'IT_ADMIN', intro: '资产台账、故障工单与变更记录。', contact: '陈默', domain: 'https://it.example.com', scope: 2, allowedUsers: [1001, 1002], status: 1, createdBy: 1001, createdAt: '2025-07-30 09:35' },
+  { id: 1604, name: '发布看板', icon: 'chart', group: '运营', code: 'RELEASE_BOARD', intro: '版本发布节奏与灰度进度看板。', contact: '刘梦阳', domain: 'https://ops.example.com/release', scope: 1, status: 0, createdBy: 1001, createdAt: '2025-08-10 16:20' },
+  { id: 1605, name: '工单系统', icon: 'clipboard', group: '运营', code: 'TICKET', intro: '服务台工单受理、派发与 SLA 监控。', contact: '王珩', domain: 'https://it.example.com/ticket', scope: 3, status: 1, createdBy: 2003, createdAt: '2025-08-01 10:50' },
+  { id: 1606, name: '试验台', icon: 'beaker', group: '运营', code: 'LAB_BENCH', intro: '策略回测与灰度实验环境入口。', contact: '刘梦阳', domain: 'https://ops.example.com/lab', scope: 1, status: 2, createdBy: 1001, createdAt: '2025-06-14 11:15' }
+];
+
+const GROUPS = ['数字办公', '人力资源', '合规管理', '营销', '数据服务', '运营'];
+const SCOPE_TEXT = { 1: '自己可见', 2: '部分部门或人可见', 3: '全员可见' };
+const STATUS_TEXT = { 0: '未发布', 1: '已发布', 2: '已下线' };
+const STATUS_CLASS = { 0: 'draft', 1: 'pub', 2: 'offline' };
+
+/* ============================================================
+   3. 状态
+   ============================================================ */
+const store = {
+  get(key, fallback){
+    try{ const v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; }
+    catch(e){ return fallback; }
+  },
+  set(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+};
+
+const collapsedSet = new Set(store.get('lightapp.collapsed', []));
+let showAll = false;
+let keyword = '';
+let openMode = 'blank';
+let tipAppId = null;
+let drawerAppId = null;
+
+const $ = (sel) => document.querySelector(sel);
+
+/* ============================================================
+   4. 权限判定（对应 3.2 工作台查询逻辑）
+   ============================================================ */
+function permHit(app){
+  if (app.scope === 3) return true;
+  if (app.scope === 1) return app.createdBy === ME.id;
+  if (app.scope === 2) return Array.isArray(app.allowedUsers) && app.allowedUsers.indexOf(ME.id) > -1;
+  return false;
+}
+function canSee(app){ return app.status === 1 && permHit(app); }
+function dimReason(app){
+  if (!permHit(app)) return app.scope === 1 ? '仅创建者可见' : '无访问权限';
+  if (app.status === 0) return '未发布';
+  if (app.status === 2) return '已下线';
+  return '';
+}
+
+/* ============================================================
+   5. 渲染
+   ============================================================ */
+function appItemHTML(app){
+  const visible = canSee(app);
+  const reason = visible ? '' : dimReason(app);
+  const tag = reason ? '<span class="app-tag' + (permHit(app) ? ' off' : '') + '">' + reason + '</span>' : '';
+  return (
+    '<button class="app-item' + (visible ? '' : ' dimmed') + '"' +
+      ' data-id="' + app.id + '" aria-label="' + app.name + '">' +
+      '<span class="app-icon">' + svgIcon(app.icon, 26) + '</span>' +
+      '<span class="app-name">' + app.name + '</span>' +
+      tag +
+    '</button>'
+  );
+}
+
+function render(){
+  const kw = keyword.trim().toLowerCase();
+  const wrap = $('#groups');
+  let html = '';
+
+  GROUPS.forEach(function(group, gi){
+    let list = APPS.filter(function(a){ return a.group === group; });
+    if (!showAll) list = list.filter(canSee);
+    if (kw){
+      list = list.filter(function(a){
+        return (a.name + ' ' + a.code + ' ' + (a.intro || '') + ' ' + (a.contact || '')).toLowerCase().indexOf(kw) > -1;
+      });
+    }
+    if (!list.length) return;
+
+    const collapsed = collapsedSet.has(group) ? ' collapsed' : '';
+    html +=
+      '<section class="group' + collapsed + '" data-group="' + group + '">' +
+        '<header class="group-head">' +
+          '<span class="group-bar"></span>' +
+          '<span class="group-title">' + group + '</span>' +
+          '<span class="group-count">' + list.length + '</span>' +
+          '<svg class="group-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>' +
+        '</header>' +
+        '<div class="group-body">' + list.map(appItemHTML).join('') + '</div>' +
+      '</section>';
+  });
+
+  wrap.innerHTML = html;
+  $('#empty').classList.toggle('show', !html);
+}
+
+/* ============================================================
+   6. Toast
+   ============================================================ */
+function toast(msg){
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg><span>' + msg + '</span>';
+  $('#toastWrap').appendChild(el);
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  setTimeout(function(){
+    el.classList.remove('show');
+    setTimeout(function(){ el.remove(); }, 240);
+  }, 2200);
+}
+
+/* ============================================================
+   7. 打开应用
+   ============================================================ */
+function openApp(app){
+  if (!permalink(app)) return;
+  if (!canSee(app)){ toast('「' + app.name + '」' + dimReason(app) + '，无法打开'); return; }
+  if (openMode === 'blank'){
+    window.open(app.domain, '_blank', 'noopener');
+    toast('已在新窗口打开「' + app.name + '」');
+  } else {
+    toast('正在当前窗口跳转至「' + app.name + '」');
+    setTimeout(function(){ window.location.href = app.domain; }, 400);
+  }
+}
+function permalink(app){
+  return app && app.domain;
+}
+
+/* ============================================================
+   8. 悬浮提示
+   ============================================================ */
+const tip = $('#appTip');
+let tipTimer = null;
+
+function showTip(app, anchor){
+  const reason = canSee(app) ? '' : dimReason(app);
+  tip.innerHTML =
+    '<div class="tip-head">' +
+      '<span class="tip-icon">' + svgIcon(app.icon, 18) + '</span>' +
+      '<div><div class="tip-title">' + app.name + '</div><div class="tip-code">' + app.code + '</div></div>' +
+    '</div>' +
+    '<p class="tip-intro">' + (app.intro || '暂无应用介绍') + '</p>' +
+    '<div class="tip-meta">' +
+      '<span class="badge ' + STATUS_CLASS[app.status] + '">' + STATUS_TEXT[app.status] + '</span>' +
+      '<span class="badge scope">' + SCOPE_TEXT[app.scope] + '</span>' +
+      (reason ? '<span class="badge draft">' + reason + '</span>' : '') +
+    '</div>' +
+    '<div class="tip-foot">' +
+      '<button class="tip-link" data-detail="' + app.id + '">查看详情 →</button>' +
+      '<span class="tip-time">开发联系人 ' + app.contact + '</span>' +
+    '</div>';
+  tip.classList.add('show');
+
+  const r = anchor.getBoundingClientRect();
+  const tr = tip.getBoundingClientRect();
+  let left = r.left + r.width / 2 - tr.width / 2;
+  left = Math.max(10, Math.min(left, window.innerWidth - tr.width - 10));
+  let top = r.top - tr.height - 10;
+  if (top < 74) top = r.bottom + 10;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+  tipAppId = app.id;
+}
+function hideTip(){
+  tip.classList.remove('show');
+  tipAppId = null;
+}
+
+/* ============================================================
+   9. 详情抽屉
+   ============================================================ */
+function field(label, value, mono){
+  return '<div class="field"><div class="flabel">' + label + '</div><div class="fvalue' + (mono ? ' mono' : '') + '">' + (value || '—') + '</div></div>';
+}
+function openDrawer(app){
+  drawerAppId = app.id;
+  $('#dhIcon').innerHTML = svgIcon(app.icon, 26);
+  $('#dhName').textContent = app.name;
+  $('#dhCode').textContent = app.code + ' · 创建于 ' + app.createdAt;
+  $('#drawerBody').innerHTML =
+    field('应用介绍', app.intro || '暂无介绍') +
+    '<div class="field"><div class="flabel">状态</div><div class="fvalue">' +
+      '<span class="badge ' + STATUS_CLASS[app.status] + '">' + STATUS_TEXT[app.status] + '</span> ' +
+      '<span class="badge scope" style="margin-left:6px">' + SCOPE_TEXT[app.scope] + '</span>' +
+    '</div></div>' +
+    field('应用编码', app.code, true) +
+    field('域名', app.domain, true) +
+    field('开发联系人', app.contact) +
+    field('可见范围', SCOPE_TEXT[app.scope] + (app.scope === 2 ? '（已展开为 ' + (app.allowedUsers || []).length + ' 位可见用户）' : '（light_app_user_rel 无关联记录）')) +
+    field('创建人', (app.createdBy === ME.id ? ME.name + '（我）' : '用户 ID ' + app.createdBy));
+
+  const canOpen = canSee(app);
+  const btn = $('#drawerOpen');
+  btn.disabled = !canOpen;
+  btn.textContent = canOpen ? '打开应用' : '暂无可访问权限';
+
+  $('#drawer').classList.add('open');
+  $('#drawer').setAttribute('aria-hidden', 'false');
+  $('#scrim').classList.add('show');
+}
+function closeDrawer(){
+  $('#drawer').classList.remove('open');
+  $('#drawer').setAttribute('aria-hidden', 'true');
+  $('#scrim').classList.remove('show');
+  drawerAppId = null;
+}
+
+/* ============================================================
+   10. 事件绑定
+   ============================================================ */
+document.addEventListener('click', function(e){
+  const detailBtn = e.target.closest('[data-detail]');
+  if (detailBtn){
+    const app = APPS.find(function(a){ return a.id === Number(detailBtn.getAttribute('data-detail')); });
+    hideTip();
+    if (app) openDrawer(app);
+    return;
+  }
+
+  const head = e.target.closest('.group-head');
+  if (head){
+    const group = head.parentElement.getAttribute('data-group');
+    if (collapsedSet.has(group)) collapsedSet.delete(group); else collapsedSet.add(group);
+    store.set('lightapp.collapsed', Array.from(collapsedSet));
+    render();
+    return;
+  }
+
+  const item = e.target.closest('.app-item');
+  if (item){
+    const app = APPS.find(function(a){ return a.id === Number(item.getAttribute('data-id')); });
+    if (app) openApp(app);
+    return;
+  }
+
+  if (!e.target.closest('#openMode')) $('#openMode').classList.remove('open');
+});
+
+/* 悬浮提示：进入应用块显示，离开延时隐藏 */
+document.addEventListener('mouseover', function(e){
+  const item = e.target.closest('.app-item');
+  if (item && !item.contains(e.relatedTarget)){
+    const app = APPS.find(function(a){ return a.id === Number(item.getAttribute('data-id')); });
+    clearTimeout(tipTimer);
+    if (app) showTip(app, item);
+  }
+});
+document.addEventListener('mouseout', function(e){
+  const item = e.target.closest('.app-item');
+  if (!item) return;
+  if (item.contains(e.relatedTarget)) return;
+  if (tip.contains(e.relatedTarget)) return;
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(hideTip, 160);
+});
+tip.addEventListener('mouseenter', function(){ clearTimeout(tipTimer); });
+tip.addEventListener('mouseleave', function(){ tipTimer = setTimeout(hideTip, 160); });
+
+/* 搜索（主搜索与顶部搜索联动） */
+function setKeyword(v){
+  keyword = v;
+  if ($('#mainSearch').value !== v) $('#mainSearch').value = v;
+  if ($('#headerSearch').value !== v) $('#headerSearch').value = v;
+  render();
+}
+$('#mainSearch').addEventListener('input', function(e){ setKeyword(e.target.value); });
+$('#headerSearch').addEventListener('input', function(e){ setKeyword(e.target.value); });
+
+/* 显示无权限应用开关 */
+$('#showAllLabel').addEventListener('click', function(){
+  showAll = !showAll;
+  $('#showAllSwitch').classList.toggle('on', showAll);
+  $('#showAllSwitch').setAttribute('aria-checked', String(showAll));
+  render();
+  toast(showAll ? '已显示全部应用（含无权限/未发布）' : '已隐藏无权限应用');
+});
+
+/* 打开方式下拉 */
+$('#openModeBtn').addEventListener('click', function(e){
+  e.stopPropagation();
+  $('#openMode').classList.toggle('open');
+});
+$('#openModeMenu').addEventListener('click', function(e){
+  const b = e.target.closest('[data-mode]');
+  if (!b) return;
+  openMode = b.getAttribute('data-mode');
+  Array.from($('#openModeMenu').children).forEach(function(el){ el.classList.toggle('checked', el === b); });
+  $('#openModeText').textContent = openMode === 'blank' ? '新窗口打开' : '当前窗口打开';
+  $('#openMode').classList.remove('open');
+  toast('打开方式已切换为「' + $('#openModeText').textContent + '」');
+});
+
+/* 抽屉 */
+$('#drawerClose').addEventListener('click', closeDrawer);
+$('#scrim').addEventListener('click', closeDrawer);
+$('#drawerOpen').addEventListener('click', function(){
+  const app = APPS.find(function(a){ return a.id === drawerAppId; });
+  if (app) openApp(app);
+});
+/* 顶部导航（演示：仅切换选中态） */
+document.querySelectorAll('.main-nav a').forEach(function(a){
+  a.addEventListener('click', function(){
+    document.querySelectorAll('.main-nav a').forEach(function(x){ x.classList.remove('active'); });
+    a.classList.add('active');
+    if (a.getAttribute('data-nav') !== '应用中心') toast('「' + a.getAttribute('data-nav') + '」为演示占位');
+  });
+});
+
+/* 键盘 */
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape'){ closeDrawer(); $('#openMode').classList.remove('open'); hideTip(); }
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (e.key === '/' && tag !== 'input' && tag !== 'textarea'){
+    e.preventDefault();
+    $('#mainSearch').focus();
+  }
+});
+
+/* 滚动时收起提示 */
+window.addEventListener('scroll', hideTip, { passive: true });
+
+/* 初始化 */
+(function init(){
+  render();
+})();
+</script>
+</body>
+</html>
