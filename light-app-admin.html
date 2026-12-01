@@ -125,18 +125,12 @@
     background-repeat:no-repeat;background-position:right 8px center;
   }
   select.select:focus{border-color:#a9c2f8;box-shadow:0 0 0 3px rgba(43,108,246,.09);}
-  .sel-tip{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#4a5063;background:#f4f8ff;border:1px solid #e0eafd;border-radius:4px;padding:4px 8px;}
-  .sel-tip b{color:var(--blue);}
-  .link-btn{border:0;background:transparent;color:var(--blue);font-size:12.5px;cursor:pointer;padding:2px 4px;border-radius:3px;}
-  .link-btn:hover{background:#eef3fe;}
-  .link-btn.danger{color:#d9534f;}
-  .link-btn.danger:hover{background:#fdeeee;}
   .switch-line{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#4a5063;cursor:pointer;user-select:none;padding:4px 7px;border-radius:4px;}
   .switch-line:hover{background:#f4f8ff;color:#2b6cf6;}
 
   /* ================= 表格 ================= */
   .table-wrap{overflow-x:auto;}
-  table.grid{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1180px;}
+  table.grid{width:100%;border-collapse:collapse;table-layout:fixed;min-width:1120px;}
   table.grid th{
     background:#f7f8fa;color:#5b6273;font-size:12.5px;font-weight:500;text-align:left;
     padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
@@ -145,8 +139,6 @@
     padding:11px 12px;font-size:13px;color:#2c3140;border-bottom:1px solid var(--line-2);vertical-align:middle;
   }
   table.grid tbody tr:hover{background:#fafbfd;}
-  table.grid tbody tr.selected{background:#f5f9ff;}
-  .col-check{width:44px;}
   .col-idx{width:58px;color:#8b92a4;}
   .col-name{width:190px;}
   .col-code{width:138px;}
@@ -160,8 +152,6 @@
   .chk{width:15px;height:15px;border:1px solid #cfd4e0;border-radius:3px;background:#fff;cursor:pointer;display:grid;place-items:center;}
   .chk.on{background:var(--blue);border-color:var(--blue);}
   .chk.on::after{content:"";width:8px;height:4.5px;border-left:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(-45deg) translate(1px,-1px);}
-  .chk.partial{background:var(--blue);border-color:var(--blue);}
-  .chk.partial::after{content:"";width:8px;height:2px;background:#fff;border:0;transform:none;}
 
   .app-cell{display:flex;align-items:center;gap:9px;min-width:0;}
   .app-thumb{width:28px;height:28px;border-radius:6px;flex:0 0 auto;display:grid;place-items:center;color:#fff;}
@@ -250,19 +240,31 @@
   .radio .rt{display:block;font-size:13px;color:#2c3140;line-height:1.3;}
   .radio .rd{display:block;font-size:11.5px;color:#a3a8ba;margin-top:3px;line-height:1.4;}
 
-  .scope-panel{border:1px solid #eef0f6;border-radius:4px;padding:12px;background:#fbfcfe;margin-top:4px;}
-  .scope-panel .sp-title{font-size:12.5px;color:#5b6273;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
-  .chip{
-    border:1px solid #e0e4ee;background:#fff;border-radius:12px;padding:3px 10px;font-size:12px;color:#4a5063;
-    cursor:pointer;transition:.14s;
+  /* 可见范围：两个下拉多选 */
+  .ms-label{font-size:13px;color:#2c3140;margin-bottom:7px;}
+  .ms{position:relative;}
+  .ms-trigger{
+    width:100%;height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:0 12px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;cursor:pointer;
+    font-size:13px;color:#2c3140;text-align:left;transition:.16s;
   }
-  .chip:hover{border-color:#b9cdf8;color:var(--blue);}
-  .chip.on{background:var(--blue);border-color:var(--blue);color:#fff;}
-  .user-box{border:1px solid #eef0f6;border-radius:4px;background:#fff;max-height:148px;overflow:auto;padding:4px;}
-  .user-line{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:3px;font-size:12.5px;color:#3d4353;cursor:pointer;}
-  .user-line:hover{background:#f6f9ff;}
-  .user-line .dept{color:#a3a8ba;font-size:11.5px;margin-left:auto;}
+  .ms-trigger:hover{border-color:#b9cdf8;}
+  .ms.open .ms-trigger{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,246,.09);}
+  .ms-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ms-text.placeholder{color:#a8adbd;}
+  .ms-caret{color:#a8adbd;transition:transform .18s;flex:0 0 auto;}
+  .ms.open .ms-caret{transform:rotate(180deg);}
+  .ms-menu{
+    position:fixed;z-index:120;background:#fff;border:1px solid #e3e6ee;border-radius:4px;
+    box-shadow:0 10px 26px rgba(24,30,48,.14);padding:4px;max-height:216px;overflow:auto;display:none;
+  }
+  .ms.open .ms-menu{display:block;}
+  .ms-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:3px;font-size:13px;color:#3d4353;cursor:pointer;}
+  .ms-item:hover{background:#f4f8ff;}
+  .ms-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ms-item .meta{font-size:11.5px;color:#a3a8ba;flex:0 0 auto;}
+  .ms-item.disabled{opacity:.5;cursor:not-allowed;}
+  .ms-item.disabled:hover{background:transparent;}
 
   /* 详情抽屉 */
   .drawer-overlay{position:fixed;inset:0;background:rgba(20,25,40,.26);z-index:80;opacity:0;visibility:hidden;transition:.24s;}
@@ -281,7 +283,6 @@
   .field{margin-bottom:15px;}
   .field .flabel{font-size:11.5px;color:#9aa1b3;margin-bottom:4px;}
   .field .fvalue{font-size:13.5px;color:#2c3140;line-height:1.65;word-break:break-all;}
-  .drawer-foot{padding:13px 20px;border-top:1px solid var(--line-2);display:flex;gap:9px;background:#fcfcfe;}
 
   /* 确认框 */
   .confirm{width:400px;max-width:100%;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(20,25,40,.22);padding:20px 22px 16px;}
@@ -406,12 +407,6 @@
     </div>
     <div class="nav-group">
       <div class="nav-title">
-        <svg class="nt-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 19h16"/></svg>
-        下载中心接入配置
-      </div>
-    </div>
-    <div class="nav-group">
-      <div class="nav-title">
         <svg class="nt-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-6M12 20V8M17 20v-9"/></svg>
         报表统计菜单
       </div>
@@ -429,16 +424,6 @@
         <button class="round-btn" id="btnCreate" title="新增轻应用">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
-        <button class="round-btn ghost" id="btnExport" title="导出当前筛选结果 CSV">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/><path d="M4 19h16"/></svg>
-        </button>
-
-        <div class="sel-tip" id="selTip" style="display:none">
-          已选 <b id="selCount">0</b> 项
-          <button class="link-btn" id="btnBatchPub">批量发布</button>
-          <button class="link-btn danger" id="btnBatchDel">批量删除</button>
-          <button class="link-btn" id="btnClearSel" style="color:#8b92a4">取消</button>
-        </div>
 
         <div class="spacer"></div>
 
@@ -464,7 +449,6 @@
         <table class="grid">
           <thead>
             <tr>
-              <th class="col-check"><span class="chk" id="chkAll"></span></th>
               <th class="col-idx">序号</th>
               <th class="col-name">应用名称</th>
               <th class="col-code">应用编码</th>
@@ -573,14 +557,25 @@
 
       <div class="form-row" id="scopeRow" style="display:none">
         <div class="form-item">
-          <div class="scope-panel">
-            <div class="sp-title">
-              选择可见部门（选部门会展开为部门下全部人员）
-              <span style="margin-left:auto;color:#2b6cf6" id="scopeCount">已选 0 人</span>
+          <div class="ms-field">
+            <div class="ms-label">部门可见范围</div>
+            <div class="ms" id="msDept">
+              <button type="button" class="ms-trigger" data-ms="dept">
+                <span class="ms-text placeholder" id="msDeptText">请选择</span>
+                <svg class="ms-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="ms-menu" id="msDeptMenu"></div>
             </div>
-            <div class="chips" id="deptChips"></div>
-            <div class="sp-title" style="margin-top:6px">或直接勾选人员</div>
-            <div class="user-box" id="userBox"></div>
+          </div>
+          <div class="ms-field" style="margin-top:14px">
+            <div class="ms-label">人员可见范围</div>
+            <div class="ms" id="msUser">
+              <button type="button" class="ms-trigger" data-ms="user">
+                <span class="ms-text placeholder" id="msUserText">请选择</span>
+                <svg class="ms-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="ms-menu" id="msUserMenu"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -606,10 +601,6 @@
     </button>
   </div>
   <div class="drawer-body" id="drawerBody"></div>
-  <div class="drawer-foot">
-    <button class="btn primary" id="drawerEdit">编辑</button>
-    <button class="btn ghost" id="drawerToggle">发布</button>
-  </div>
 </aside>
 
 <!-- 确认 -->
@@ -735,7 +726,7 @@ const APPS = [
    3. 状态
    ============================================================ */
 const state = {
-  kw:'', status:'all', mine:false, page:1, size:8, selected:new Set(),
+  kw:'', status:'all', mine:false, page:1, size:8,
   editingId:null, formScope:1, formUsers:[], formDepts:[], detailId:null, confirmCb:null
 };
 
@@ -800,10 +791,7 @@ function render(){
     $('#empty').style.display = 'none';
     tbody.innerHTML = rows.map(function(a, i){
       const idx = start + i + 1;
-      const sel = state.selected.has(a.id);
-      const pubKey = a.status === 1 ? 'power' : 'upload';
-      return '<tr class="' + (sel ? 'selected' : '') + '" data-id="' + a.id + '">' +
-        '<td><span class="chk ' + (sel ? 'on' : '') + '" data-chk="' + a.id + '"></span></td>' +
+      return '<tr data-id="' + a.id + '">' +
         '<td class="col-idx">' + idx + '</td>' +
         '<td class="col-name"><div class="app-cell">' + thumb(a) +
           '<div style="min-width:0"><div class="nm" title="' + esc(a.name) + '">' + esc(a.name) + '</div>' +
@@ -817,7 +805,6 @@ function render(){
         '<td class="col-ops"><div class="ops">' +
           '<button class="op" data-act="view" data-id="' + a.id + '" title="查看详情">' + svgIcon('eye', 15) + '</button>' +
           '<button class="op" data-act="edit" data-id="' + a.id + '" title="编辑">' + svgIcon('pencil', 15) + '</button>' +
-          '<button class="op" data-act="toggle" data-id="' + a.id + '" title="' + (a.status === 1 ? '下线' : '发布') + '">' + svgIcon(pubKey, 15) + '</button>' +
           '<button class="op danger" data-act="del" data-id="' + a.id + '" title="删除">' + svgIcon('trash', 15) + '</button>' +
         '</div></td>' +
       '</tr>';
@@ -826,17 +813,6 @@ function render(){
 
   $('#totalText').textContent = list.length;
   renderPager(pages);
-
-  const pageIds = rows.map(a => a.id);
-  const allOn = pageIds.length > 0 && pageIds.every(id => state.selected.has(id));
-  const someOn = pageIds.some(id => state.selected.has(id));
-  const chkAll = $('#chkAll');
-  chkAll.classList.toggle('on', allOn);
-  chkAll.classList.toggle('partial', !allOn && someOn);
-
-  const tip = $('#selTip');
-  tip.style.display = state.selected.size ? 'flex' : 'none';
-  $('#selCount').textContent = state.selected.size;
 }
 
 function renderPager(pages){
@@ -865,19 +841,50 @@ function setScopeUI(scope){
   if (scope === 2) renderScopePicker();
 }
 function renderScopePicker(){
-  const deptChips = DEPTS.map(function(d){
+  $('#msDeptMenu').innerHTML = DEPTS.map(function(d){
     const on = state.formDepts.indexOf(d.name) > -1;
-    return '<span class="chip ' + (on ? 'on' : '') + '" data-dept="' + d.name + '">' + d.name + '</span>';
+    return '<div class="ms-item" data-dept="' + esc(d.name) + '">' +
+      '<span class="chk ' + (on ? 'on' : '') + '"></span>' +
+      '<span class="nm">' + esc(d.name) + '</span>' +
+      '<span class="meta">' + d.users.length + ' 人</span></div>';
   }).join('');
-  $('#deptChips').innerHTML = deptChips;
 
-  $('#userBox').innerHTML = USERS.map(function(u){
-    const on = state.formUsers.indexOf(u.id) > -1 || deptOf(u.id);
-    return '<label class="user-line" data-user="' + u.id + '">' +
-      '<span class="chk ' + (on ? 'on' : '') + '"></span>' + u.name +
-      '<span class="dept">' + u.dept + '</span></label>';
+  $('#msUserMenu').innerHTML = USERS.map(function(u){
+    const byDept = deptOf(u.id);
+    const on = byDept || state.formUsers.indexOf(u.id) > -1;
+    return '<div class="ms-item' + (byDept ? ' disabled' : '') + '" data-user="' + u.id + '">' +
+      '<span class="chk ' + (on ? 'on' : '') + '"></span>' +
+      '<span class="nm">' + esc(u.name) + '</span>' +
+      '<span class="meta">' + esc(u.dept) + '</span></div>';
   }).join('');
+
+  const dt = $('#msDeptText'), ut = $('#msUserText');
+  dt.textContent = state.formDepts.length ? '已选 ' + state.formDepts.length + ' 个部门' : '请选择';
+  dt.classList.toggle('placeholder', !state.formDepts.length);
+  ut.textContent = state.formUsers.length ? '已选 ' + state.formUsers.length + ' 人' : '请选择';
+  ut.classList.toggle('placeholder', !state.formUsers.length);
   updateScopeCount();
+}
+
+/* 下拉浮层：fixed 定位，避免被弹窗滚动区裁切 */
+function closeMs(){
+  $$('.ms').forEach(function(m){ m.classList.remove('open'); });
+  state.openMs = null;
+}
+function openMs(kind){
+  closeMs();
+  const box = kind === 'dept' ? $('#msDept') : $('#msUser');
+  const menu = kind === 'dept' ? $('#msDeptMenu') : $('#msUserMenu');
+  const trig = box.querySelector('.ms-trigger');
+  const r = trig.getBoundingClientRect();
+  const h = Math.min(menu.scrollHeight || 216, 216);
+  let top = r.bottom + 4;
+  if (window.innerHeight - r.bottom < h + 12 && r.top > h + 16) top = r.top - h - 4;
+  menu.style.width = r.width + 'px';
+  menu.style.left = r.left + 'px';
+  menu.style.top = top + 'px';
+  box.classList.add('open');
+  state.openMs = kind;
 }
 function deptOf(uid){
   for (const d of DEPTS){
@@ -891,7 +898,6 @@ function updateScopeCount(){
     const d = DEPTS.find(x => x.name === dn);
     if (d) d.users.forEach(u => set.add(u));
   });
-  $('#scopeCount').textContent = '已选 ' + set.size + ' 人';
   return set.size;
 }
 function openForm(id){
@@ -907,12 +913,13 @@ function openForm(id){
   $('#introCount').textContent = ($('#fIntro').value.length) + '/1000';
   state.formUsers = app ? (app.allowedUsers || []).slice() : [];
   state.formDepts = app ? (app.depts || []).slice() : [];
+  closeMs();
   setScopeUI(app ? app.scope : 1);
   clearErrors();
   $('#formOverlay').classList.add('show');
   setTimeout(function(){ $('#fName').focus(); }, 60);
 }
-function closeForm(){ $('#formOverlay').classList.remove('show'); state.editingId = null; }
+function closeForm(){ $('#formOverlay').classList.remove('show'); closeMs(); state.editingId = null; }
 
 function clearErrors(){
   ['#eName','#eCode','#eIcon','#eContact','#eDomain'].forEach(s => { $(s).classList.remove('show'); $(s).textContent = ''; });
@@ -985,29 +992,6 @@ function saveForm(){
 /* ============================================================
    7. 发布 / 下线 / 删除
    ============================================================ */
-function toggleStatus(app){
-  if (app.status === 1){
-    openConfirm({
-      title:'确认下线该应用？',
-      text:'「' + app.name + '」下线后，工作台将不再展示，配置页仍可查看与重新发布。',
-      okText:'下线', danger:false
-    }, function(){
-      app.status = 2; app.updatedAt = nowStr();
-      render(); closeDrawer();
-      toast('「' + app.name + '」已下线');
-    });
-  } else {
-    openConfirm({
-      title:'确认发布该应用？',
-      text:'发布后，将按可见范围（' + SCOPE_TEXT[app.scope] + '）在工作台对相应人员展示。',
-      okText:'发布'
-    }, function(){
-      app.status = 1; app.updatedAt = nowStr();
-      render(); closeDrawer();
-      toast('「' + app.name + '」已发布');
-    });
-  }
-}
 function delApp(app){
   openConfirm({
     title:'确认删除该轻应用？',
@@ -1015,7 +999,6 @@ function delApp(app){
     okText:'删除', danger:true
   }, function(){
     app.deleted = true; app.deletedAt = nowStr();
-    state.selected.delete(app.id);
     render(); closeDrawer();
     toast('已删除「' + app.name + '」');
   });
@@ -1047,7 +1030,6 @@ function openDrawer(app){
     field('创建人', esc(app.createdByName) + (app.createdBy === ME.id ? '（我）' : '')) +
     field('创建时间', esc(app.createdAt)) +
     field('更新时间', esc(app.updatedAt || '—'));
-  $('#drawerToggle').textContent = app.status === 1 ? '下线' : '发布';
   $('#drawer').classList.add('open');
   $('#drawer').setAttribute('aria-hidden','false');
   $('#drawerOverlay').classList.add('show');
@@ -1089,20 +1071,12 @@ function toast(msg){
    10. 事件
    ============================================================ */
 document.addEventListener('click', function(e){
-  const chk = e.target.closest('[data-chk]');
-  if (chk){
-    const id = Number(chk.dataset.chk);
-    state.selected.has(id) ? state.selected.delete(id) : state.selected.add(id);
-    render();
-    return;
-  }
   const act = e.target.closest('[data-act]');
   if (act){
     const app = APPS.find(a => a.id === Number(act.dataset.id));
     if (!app) return;
     if (act.dataset.act === 'view') openDrawer(app);
     if (act.dataset.act === 'edit') openForm(app.id);
-    if (act.dataset.act === 'toggle') toggleStatus(app);
     if (act.dataset.act === 'del') delApp(app);
     return;
   }
@@ -1117,16 +1091,6 @@ document.addEventListener('click', function(e){
     return;
   }
 });
-
-$('#chkAll').addEventListener('click', function(){
-  const list = filtered();
-  const start = (state.page - 1) * state.size;
-  const pageIds = list.slice(start, start + state.size).map(a => a.id);
-  const allOn = pageIds.every(id => state.selected.has(id));
-  pageIds.forEach(id => allOn ? state.selected.delete(id) : state.selected.add(id));
-  render();
-});
-$('#btnClearSel').addEventListener('click', function(){ state.selected.clear(); render(); });
 
 $('#kw').addEventListener('input', function(e){ state.kw = e.target.value; state.page = 1; render(); });
 $('#fStatus').addEventListener('change', function(e){ state.status = e.target.value; state.page = 1; render(); });
@@ -1156,88 +1120,49 @@ $('#scopeRadios').addEventListener('click', function(e){
   const r = e.target.closest('[data-scope]');
   if (r) setScopeUI(Number(r.dataset.scope));
 });
-$('#deptChips').addEventListener('click', function(e){
-  const c = e.target.closest('[data-dept]');
-  if (!c) return;
-  const n = c.dataset.dept;
-  const i = state.formDepts.indexOf(n);
-  i > -1 ? state.formDepts.splice(i, 1) : state.formDepts.push(n);
-  renderScopePicker();
+/* 可见范围下拉：展开 / 收起 / 勾选 */
+document.addEventListener('click', function(e){
+  const trig = e.target.closest('.ms-trigger');
+  if (trig){
+    const kind = trig.dataset.ms;
+    const opened = trig.parentElement.classList.contains('open');
+    closeMs();
+    if (!opened) openMs(kind);
+    return;
+  }
+  const dItem = e.target.closest('#msDeptMenu [data-dept]');
+  if (dItem){
+    const n = dItem.dataset.dept;
+    const i = state.formDepts.indexOf(n);
+    i > -1 ? state.formDepts.splice(i, 1) : state.formDepts.push(n);
+    renderScopePicker();
+    return;
+  }
+  const uItem = e.target.closest('#msUserMenu [data-user]');
+  if (uItem){
+    if (uItem.classList.contains('disabled')){
+      toast('该人员已通过部门选择纳入可见范围');
+      return;
+    }
+    const id = Number(uItem.dataset.user);
+    const i = state.formUsers.indexOf(id);
+    i > -1 ? state.formUsers.splice(i, 1) : state.formUsers.push(id);
+    renderScopePicker();
+    return;
+  }
+  if (!e.target.closest('.ms')) closeMs();
 });
-$('#userBox').addEventListener('click', function(e){
-  const line = e.target.closest('[data-user]');
-  if (!line) return;
-  e.preventDefault();
-  const id = Number(line.dataset.user);
-  if (deptOf(id)){ toast('该人员已通过部门选择纳入可见范围'); return; }
-  const i = state.formUsers.indexOf(id);
-  i > -1 ? state.formUsers.splice(i, 1) : state.formUsers.push(id);
-  renderScopePicker();
-});
+document.querySelector('.modal-body').addEventListener('scroll', closeMs);
+window.addEventListener('resize', closeMs);
 
 $('#drawerClose').addEventListener('click', closeDrawer);
 $('#drawerOverlay').addEventListener('click', closeDrawer);
-$('#drawerEdit').addEventListener('click', function(){
-  const app = APPS.find(a => a.id === state.detailId);
-  if (app){ closeDrawer(); openForm(app.id); }
-});
-$('#drawerToggle').addEventListener('click', function(){
-  const app = APPS.find(a => a.id === state.detailId);
-  if (app) toggleStatus(app);
-});
-
 $('#cfCancel').addEventListener('click', closeConfirm);
 $('#confirmOverlay').addEventListener('click', function(e){ if (e.target === this) closeConfirm(); });
 $('#cfOk').addEventListener('click', function(){
   const cb = state.confirmCb;
   closeConfirm();
   if (cb) cb();
-});
-
-$('#btnBatchPub').addEventListener('click', function(){
-  const ids = Array.from(state.selected);
-  const targets = APPS.filter(a => ids.indexOf(a.id) > -1 && a.status !== 1);
-  if (!targets.length){ toast('所选应用均已是「已发布」状态'); return; }
-  openConfirm({
-    title:'批量发布 ' + targets.length + ' 个应用？',
-    text:'发布后将按各自的可见范围在工作台展示。',
-    okText:'批量发布'
-  }, function(){
-    targets.forEach(a => { a.status = 1; a.updatedAt = nowStr(); });
-    state.selected.clear(); render();
-    toast('已批量发布 ' + targets.length + ' 个应用');
-  });
-});
-$('#btnBatchDel').addEventListener('click', function(){
-  const ids = Array.from(state.selected);
-  const targets = APPS.filter(a => ids.indexOf(a.id) > -1);
-  if (!targets.length) return;
-  openConfirm({
-    title:'批量删除 ' + targets.length + ' 个应用？',
-    text:'逻辑删除后不可在工作台与配置页看到，数据库记录保留。',
-    okText:'删除', danger:true
-  }, function(){
-    targets.forEach(a => { a.deleted = true; a.deletedAt = nowStr(); });
-    state.selected.clear(); render();
-    toast('已删除 ' + targets.length + ' 个应用');
-  });
-});
-
-$('#btnExport').addEventListener('click', function(){
-  const list = filtered();
-  if (!list.length){ toast('当前没有可导出的数据'); return; }
-  const head = ['ID_','APP_NAME_','APP_CODE_','ICON_','APP_INTRO_','DEV_CONTACT_','DOMAIN_','VISIBLE_SCOPE_','PUBLISH_STATUS_','CREATED_BY_','CREATED_AT_'];
-  const rows = list.map(a => [
-    a.id, a.name, a.code, a.icon, (a.intro||'').replace(/[\r\n,]/g,' '), a.contact, a.domain,
-    a.scope + '-' + SCOPE_TEXT[a.scope], a.status + '-' + STATUS_TEXT[a.status], a.createdBy, a.createdAt
-  ]);
-  const csv = '\ufeff' + [head].concat(rows).map(r => r.map(v => '"' + String(v).replace(/"/g,'""') + '"').join(',')).join('\r\n');
-  const blob = new Blob([csv], { type:'text/csv;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'light_app_records_' + nowStr().replace(/[: ]/g,'') + '.csv';
-  document.body.appendChild(a); a.click(); a.remove();
-  toast('已导出 ' + list.length + ' 条记录');
 });
 
 /* 导航（演示） */
