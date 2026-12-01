@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>轻应用中心 · 卡片瀑布流</title>
+<style>
+  :root {
+    --primary: #3370ff;
+    --primary-2: #5a91ff;
+    --primary-light: #e8f1ff;
+    --bg: #f5f6f7;
+    --card: #ffffff;
+    --text: #1f2329;
+    --text-2: #646a73;
+    --text-3: #8f959e;
+    --border: #ebedf0;
+    --danger: #f54a45;
+    --warn: #faad14;
+    --success: #22c55e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  button { font-family: inherit; }
+
+  /* ========== 顶部导航 ========== */
+  .topbar { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border); }
+  .nav-inner { max-width: 1600px; margin: 0 auto; display: flex; align-items: center; gap: 28px; padding: 0 24px; height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+  .brand-name { font-weight: 600; font-size: 15px; }
+  .nav-menu { display: flex; align-items: center; gap: 24px; height: 100%; }
+  .nav-item { position: relative; height: 56px; display: flex; align-items: center; color: var(--text-2); cursor: pointer; }
+  .nav-item.active { color: var(--primary); font-weight: 500; }
+  .nav-item.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--primary); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; color: var(--text-2); }
+  .global-search { display: flex; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 999px; padding: 7px 16px; width: 220px; background: #fff; }
+  .global-search input { border: 0; outline: 0; flex: 1; font-size: 13px; background: transparent; }
+
+  /* ========== 页面 ========== */
+  .page { max-width: 1600px; margin: 0 auto; padding: 24px 24px 60px; }
+
+  /* 顶部搜索 + 新增 */
+  .top-tools { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .tool-search { flex: 1; max-width: 420px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; color: var(--text-3); }
+  .tool-search input { border: 0; outline: 0; flex: 1; font-size: 13px; background: transparent; }
+  .btn { border: 0; border-radius: 10px; padding: 10px 18px; font-size: 13px; cursor: pointer; transition: all .16s; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #245fd9; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #d93a35; }
+
+  .section { margin-bottom: 34px; }
+  .section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+  .section-title { font-size: 16px; font-weight: 600; }
+  .section-sub { font-size: 12px; color: var(--text-3); }
+
+  /* 瀑布流 */
+  .masonry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  .card {
+    break-inside: avoid; margin-bottom: 18px; background: var(--card);
+    border-radius: 16px; padding: 18px; box-shadow: 0 1px 4px rgba(31,35,41,.06);
+    border: 1px solid transparent; transition: all .16s;
+  }
+  .card:hover { border-color: var(--primary-2); box-shadow: 0 8px 22px rgba(51,112,255,.12); }
+  .card.owned { border-left: 3px solid var(--primary); }
+
+  .card-top { display: flex; gap: 12px; }
+  .card-icon { width: 42px; height: 42px; border-radius: 12px; background: var(--primary-light); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+  .card-main { flex: 1; min-width: 0; }
+  .card-title-row { display: flex; align-items: center; gap: 8px; }
+  .card-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tag-code { background: #f2f3f5; color: var(--text-2); font-size: 11px; padding: 2px 8px; border-radius: 6px; flex-shrink: 0; }
+  .card-corner { margin-left: auto; font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+
+  .card-desc { color: var(--text-2); font-size: 13px; margin: 12px 0 4px; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 42px; }
+
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+  .card-author { display: flex; align-items: center; gap: 8px; color: var(--text-3); font-size: 12px; min-width: 0; }
+  .card-author .dot { width: 22px; height: 22px; border-radius: 50%; background: #eceef2; color: #8f959e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+  .card-author .label { color: var(--text-3); }
+  .card-author .val { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-scope { font-size: 11px; color: var(--text-3); flex-shrink: 0; }
+
+  .card-ops { display: flex; align-items: center; gap: 2px; justify-content: flex-end; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .btn-link { background: transparent; border: 0; color: var(--primary); cursor: pointer; font-size: 12px; padding: 5px 8px; border-radius: 7px; }
+  .btn-link:hover { background: var(--primary-light); }
+  .btn-link.danger { color: var(--danger); }
+  .btn-link.danger:hover { background: #fff1f0; }
+  .btn-link.warn { color: var(--warn); }
+
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; padding: 2px 9px; border-radius: 10px; }
+  .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; }
+  .st-0 { background: #f2f3f5; color: var(--text-2); } .st-0::before { background: #8f959e; }
+  .st-1 { background: #f0f9eb; color: var(--success); } .st-1::before { background: var(--success); }
+  .st-2 { background: #fff7e6; color: var(--warn); } .st-2::before { background: var(--warn); }
+
+  .empty { text-align: center; color: var(--text-3); padding: 50px 0; font-size: 13px; }
+
+  /* 弹窗 */
+  .modal-mask { position: fixed; inset: 0; background: rgba(31,35,41,.45); z-index: 50; display: none; align-items: center; justify-content: center; }
+  .modal-mask.show { display: flex; }
+  .modal { width: 620px; max-width: calc(100vw - 40px); background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.25); overflow: hidden; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid var(--border); }
+  .modal-head .title { font-size: 16px; font-weight: 600; }
+  .modal-close { cursor: pointer; color: var(--text-3); font-size: 18px; border: 0; background: transparent; }
+  .modal-body { padding: 22px 24px; max-height: 62vh; overflow-y: auto; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+  .form-item { display: flex; flex-direction: column; gap: 8px; }
+  .form-item.full { grid-column: 1 / -1; }
+  .form-item label { font-size: 13px; color: var(--text-2); }
+  .form-item label .req { color: var(--danger); }
+  .form-item input, .form-item textarea, .form-item select { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: 0; background: #fff; font-family: inherit; }
+  .form-item input:focus, .form-item textarea:focus, .form-item select:focus { border-color: var(--primary); }
+  .form-item textarea { resize: vertical; min-height: 72px; }
+  .form-item select { min-height: 42px; color: var(--text); background: #fff; }
+  .form-item select:invalid { color: var(--text-3); }
+  .readonly-text { color: var(--text-3); font-size: 12px; padding: 10px 0; }
+  .counter { float: right; font-weight: 400; color: var(--text-3); }
+
+  .scope-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .scope-card { border: 1px solid var(--border); border-radius: 12px; padding: 14px; cursor: pointer; position: relative; transition: all .16s; }
+  .scope-card input { position: absolute; opacity: 0; }
+  .scope-card:hover { border-color: var(--primary-2); }
+  .scope-card:has(input:checked) { border-color: var(--primary); background: var(--primary-light); }
+  .sc-title { font-weight: 600; font-size: 13px; }
+  .sc-desc { font-size: 11px; color: var(--text-3); margin-top: 6px; line-height: 1.5; }
+
+  .scope-extra { margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--border); }
+
+  .confirm-box { width: 400px; max-width: calc(100vw - 40px); background: #fff; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.25); overflow: hidden; }
+  .confirm-body { display: flex; gap: 14px; padding: 24px 24px 8px; }
+  .confirm-icon { width: 30px; height: 30px; border-radius: 50%; background: #faad14; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+  .confirm-main { min-width: 0; }
+  .confirm-title { font-size: 15px; font-weight: 600; }
+  .confirm-desc { font-size: 13px; color: var(--text-2); margin-top: 8px; line-height: 1.6; }
+  .confirm-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 18px 24px 22px; }
+
+  .tooltip { position: fixed; z-index: 60; background: #1f2329; color: #fff; border-radius: 10px; padding: 12px 14px; font-size: 12px; line-height: 1.8; max-width: 260px; display: none; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  .tooltip .t-title { font-weight: 600; margin-bottom: 4px; }
+  .tooltip .t-row { color: #c9cdd4; }
+
+  .doc-note { margin-top: 30px; padding: 16px 18px; background: #fff; border: 1px dashed var(--border); border-radius: 12px; color: var(--text-2); font-size: 12px; line-height: 1.9; }
+  .doc-note b { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="nav-inner">
+    <div class="brand">
+      <div class="brand-logo">国</div>
+      <div class="brand-name">国泰君安期货</div>
+    </div>
+    <nav class="nav-menu">
+      <div class="nav-item"><span>首页</span></div>
+      <div class="nav-item"><span>服务中心</span></div>
+      <div class="nav-item active"><span>应用中心</span></div>
+      <div class="nav-item"><span>小程序</span></div>
+      <div class="nav-item"><span>AI市场</span></div>
+    </nav>
+    <div class="nav-right">
+      <div class="global-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#9aa0a6" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#9aa0a6" stroke-width="2" stroke-linecap="round"/></svg>
+        <input placeholder="找不到？搜一下" />
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+  <!-- 顶部：搜索框 + 新增按钮 -->
+  <div class="top-tools">
+    <div class="tool-search"><span>🔍</span><input id="globalKeyword" placeholder="搜索应用名称、编码或介绍" /></div>
+    <button class="btn btn-primary" id="newAppBtn">＋ 新建应用</button>
+  </div>
+
+  <!-- 可使用的应用（用户端） -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">可使用的应用</span>
+      <span class="section-sub">当前账号有权限且已发布的轻应用</span>
+    </div>
+    <div class="masonry" id="wbRoot"></div>
+    <div class="empty" id="wbEmpty" style="display:none">未找到匹配的轻应用</div>
+  </section>
+
+  <!-- 我创建的应用（管理端，卡片右下角操作） -->
+  <section class="section">
+    <div class="section-head">
+      <span class="section-title">我创建的应用</span>
+      <span class="section-sub">含草稿与已下线；编辑、发布、下线、删除在卡片右下角操作</span>
+    </div>
+    <div class="masonry" id="adRoot"></div>
+    <div class="empty" id="adEmpty" style="display:none">你还没有创建任何应用，点击右上角「新建应用」开始配置。</div>
+  </section>
+
+</main>
+
+<!-- ========== 新建 / 编辑弹窗 ========== -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="title" id="modalTitle">新建应用</div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-item"><label>应用名称 <span class="req">*</span></label><input id="fName" placeholder="请输入应用名称" /></div>
+        <div class="form-item"><label>应用编码 <span class="req">*</span></label><input id="fCode" placeholder="全局唯一，如 smart-office" /></div>
+        <div class="form-item"><label>图标地址 <span class="req">*</span></label><input id="fIcon" placeholder="/cdn/gxj/light-app/smart-office.svg" /></div>
+        <div class="form-item"><label>开发联系人 <span class="req">*</span></label><input id="fContact" placeholder="请输入联系人姓名" /></div>
+        <div class="form-item"><label>域名 <span class="req">*</span></label><input id="fDomain" placeholder="https://xxx.example.test/home" /></div>
+        <div class="form-item"><label>应用访问地址</label><div class="readonly-text">与域名一致，保存后通过该地址访问应用</div></div>
+        <div class="form-item full">
+          <label>应用介绍 <span class="counter" id="introCount">0/1000</span></label>
+          <textarea id="fIntro" maxlength="1000" placeholder="一句话介绍应用用途"></textarea>
+        </div>
+        <div class="form-item full">
+          <label>可见范围 <span class="req">*</span></label>
+          <div class="scope-cards">
+            <label class="scope-card">
+              <input type="radio" name="scope" value="1" />
+              <div class="sc-title">自己可见</div>
+              <div class="sc-desc">仅创建者本人在工作台可见</div>
+            </label>
+            <label class="scope-card">
+              <input type="radio" name="scope" value="2" />
+              <div class="sc-title">部分部门或人</div>
+              <div class="sc-desc">选部门自动展开为部门下人员</div>
+            </label>
+            <label class="scope-card">
+              <input type="radio" name="scope" value="3" />
+              <div class="sc-title">全员可见</div>
+              <div class="sc-desc">所有登录用户在工作台可见</div>
+            </label>
+          </div>
+        </div>
+        <div class="form-item full scope-extra" id="scopeExtra" style="display:none">
+          <div class="form-item"><label>部门可见范围</label><select id="fDepts"></select></div>
+          <div class="form-item"><label>人员可见范围</label><select id="fUsers"></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="modalCancel">取消</button>
+      <button class="btn btn-primary" id="modalSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 二次确认弹窗 ========== -->
+<div class="modal-mask" id="confirmMask">
+  <div class="confirm-box">
+    <div class="confirm-body">
+      <div class="confirm-icon">!</div>
+      <div class="confirm-main">
+        <div class="confirm-title" id="confirmTitle">操作确认</div>
+        <div class="confirm-desc" id="confirmDesc">确定执行该操作？</div>
+      </div>
+    </div>
+    <div class="confirm-foot">
+      <button class="btn btn-ghost" id="confirmCancel">取消</button>
+      <button class="btn btn-primary" id="confirmOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+/* ================= Mock 数据 ================= */
+const CURRENT_USER = { id: 100041, name: '刘梦阳' };
+const MOCK_USERS = [{ id: 'u10001', name: '张三' }, { id: 't5001', name: '李四' }, { id: 'u10002', name: '王五' }];
+const MOCK_DEPTS = [{ id: 'D101', name: '财务部' }, { id: 'D200', name: '技术中心' }, { id: 'D300', name: '数据平台部' }];
+
+const SCOPE_TEXT = { 1: '自己可见', 2: '部分部门/人可见', 3: '全员可见' };
+const STATUS_TEXT = { 0: '草稿', 1: '已发布', 2: '已下线' };
+
+let APPS = [
+  { id: 1,  code: 'OA_OFFICE',    name: '办公',         icon: '🗂️', scope: 3, status: 1, allowed: true,  createdBy: 9001, contact: '张伟', domain: 'https://oa.example.test/office',    intro: '日常办公入口，待办、审批、日程统一处理。' },
+  { id: 2,  code: 'MAIL_BOSS',      name: '总裁信箱',     icon: '📮', scope: 2, status: 1, allowed: true,  createdBy: 9002, contact: '王芳', domain: 'https://oa.example.test/boss-mail', intro: '面向管理层的意见与建议信箱。' },
+  { id: 3,  code: 'HR_PORTAL',      name: '人力资源',     icon: '👥', scope: 2, status: 1, allowed: true,  createdBy: 9003, contact: '李敏', domain: 'https://hr.example.test',           intro: '人事档案、考勤、请假与证明开具。' },
+  { id: 4,  code: 'USER_CENTER',    name: '用户中心',     icon: '👤', scope: 1, status: 1, allowed: true,  createdBy: 9004, contact: '陈静', domain: 'https://sso.example.test/me',      intro: '个人信息、账号安全与偏好设置。' },
+  { id: 5,  code: 'OPS_CENTER',     name: '运营中心',     icon: '⚙️', scope: 2, status: 1, allowed: true,  createdBy: 9005, contact: '赵磊', domain: 'https://ops.example.test/center',    intro: '运营活动、内容与渠道统一管理。' },
+  { id: 6,  code: 'PLATFORM_NEW',   name: '平台管理(新)',  icon: '🧩', scope: 2, status: 1, allowed: false, createdBy: 9006, contact: '刘洋', domain: 'https://platform.example.test/new',   intro: '新一代应用平台配置与接入管理。' },
+  { id: 7,  code: 'IT_ADMIN',       name: 'IT 管理',      icon: '💻', scope: 2, status: 1, allowed: false, createdBy: 9007, contact: '周涛', domain: 'https://it.example.test/admin',    intro: '工单、资产与系统权限管理。' },
+  { id: 8,  code: 'TOOLBOX',        name: '工具',         icon: '🧰', scope: 3, status: 1, allowed: true,  createdBy: 9008, contact: '陈静', domain: 'https://tools.example.test',          intro: '常用小工具集合：转换、计算、查询。' },
+  { id: 9,  code: 'DIGITAL_OA',     name: '办公',         icon: '📋', scope: 3, status: 1, allowed: true,  createdBy: 9009, contact: '张伟', domain: 'https://oa.example.test/digital',      intro: '数字化办公流程与单据办理。' },
+  { id: 10, code: 'INFO_PUB',      name: '信息发布',     icon: '📢', scope: 2, status: 1, allowed: true,  createdBy: 9010, contact: '孙丽', domain: 'https://news.example.test/publish',    intro: '内部公告、通知与新闻发布。' },
+  { id: 11, code: 'SUPERVISE',      name: '督办中心',     icon: '🔔', scope: 2, status: 1, allowed: true,  createdBy: 9011, contact: '吴国栋', domain: 'https://task.example.test/supervise', intro: '重点事项督办、跟进与闭环跟踪。' },
+  { id: 12, code: 'DINGTALK_HIST',  name: '钉钉历史数据', icon: '🗄️', scope: 2, status: 1, allowed: true,  createdBy: 9012, contact: '郑洁', domain: 'https://data.example.test/dingtalk',   intro: '钉钉历史消息与审批数据归档查询。' },
+  { id: 13, code: 'WEEKLY_REPORT',  name: '周报',         icon: '📝', scope: 3, status: 1, allowed: true,  createdBy: 9013, contact: '陈静', domain: 'https://report.example.test/weekly',    intro: '个人 / 团队周报撰写与汇总。' },
+  { id: 14, code: 'HR_MGMT',        name: '人力资源管理', icon: '🧑‍💼', scope: 2, status: 1, allowed: true, createdBy: 9014, contact: '李敏', domain: 'https://hr.example.test/mgmt',        intro: '组织架构、编制与员工信息管理。' },
+  { id: 15, code: 'RISK_FULL',      name: '全面风险管理', icon: '🛡️', scope: 2, status: 1, allowed: true,  createdBy: 9015, contact: '秦明', domain: 'https://risk.example.test/full',      intro: '风险识别、评估、计量与监控台账。' },
+  { id: 16, code: 'SERVICE_BOX',     name: '服务宝',       icon: '🎁', scope: 3, status: 1, allowed: true,  createdBy: 9016, contact: '杨帆', domain: 'https://mkt.example.test/service',     intro: '客户服务礼包与权益发放。' },
+  { id: 17, code: 'INFO_POOL',      name: '信息池',       icon: '🗃️', scope: 2, status: 1, allowed: true,  createdBy: 9017, contact: '杨帆', domain: 'https://mkt.example.test/pool',        intro: '线索与客户信息统一归集。' },
+  { id: 18, code: 'QBI',            name: 'QBI',          icon: '📊', scope: 3, status: 1, allowed: true,  createdBy: 9018, contact: '郑洁', domain: 'https://bi.example.test/qbi',          intro: '自助 BI 报表与看板分析。' },
+
+  // —— 当前用户自建 ——
+  { id: 101, code: 'CUST_PROFILE',  name: '客户画像分析', icon: '🎯', scope: 2, status: 1, allowed: true,  createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://ops.example.test/profile', intro: '客户标签画像与分群分析。', selectedUsers: ['u10001'], selectedDepts: ['D200'] },
+  { id: 102, code: 'OPS_DAILY_GEN', name: '日报生成器',   icon: '📄', scope: 1, status: 0, allowed: true,  createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://ops.example.test/daily-gen', intro: '基于当日业务数据自动生成运营日报草稿。', selectedUsers: [], selectedDepts: [] },
+  { id: 103, code: 'NEWS_MID',      name: '资讯中台',     icon: '📡', scope: 2, status: 1, allowed: false, createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://news.example.test/mid',        intro: '行情、研报与资讯内容中台。', selectedUsers: ['t5001'], selectedDepts: ['D300'] },
+  { id: 104, code: 'ACTIVITY_MGMT',  name: '活动管理',     icon: '🎉', scope: 2, status: 2, allowed: false, createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://ops.example.test/activity',     intro: '运营活动创建与投放（已下线）。', selectedUsers: [], selectedDepts: ['D101'] },
+  { id: 105, code: 'WEEKLY_HELPER', name: '周报助手',     icon: '🤖', scope: 3, status: 1, allowed: true,  createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://report.example.test/helper',  intro: 'AI 辅助汇总本周工作要点，生成周报初稿。', selectedUsers: [], selectedDepts: [] },
+  { id: 106, code: 'DATA_BOARD',    name: '数据看板',     icon: '📈', scope: 1, status: 0, allowed: true,  createdBy: CURRENT_USER.id, contact: '刘梦阳', domain: 'https://data.example.test/board',     intro: '个人关注指标的自定义看板（草稿）。', selectedUsers: [], selectedDepts: [] },
+];
+
+/* ================= 状态 ================= */
+let keyword = '';
+let editingId = null;
+const $ = id => document.getElementById(id);
+
+/* ================= 过滤 ================= */
+function matchKw(a) {
+  if (!keyword) return true;
+  return [a.name, a.code, a.intro].join(' ').toLowerCase().includes(keyword.toLowerCase());
+}
+function wbList() {
+  return APPS.filter(a => !a.deleted && matchKw(a) && a.status === 1 && a.allowed);
+}
+function adList() {
+  return APPS.filter(a => !a.deleted && a.createdBy === CURRENT_USER.id && matchKw(a));
+}
+
+/* ================= 卡片渲染 ================= */
+function statusPill(app) {
+  return `<span class="status-pill st-${app.status}">${STATUS_TEXT[app.status]}</span>`;
+}
+
+function iconHtml(app) {
+  if (app.icon && /^https?:|^\//.test(app.icon)) return `<img src="${app.icon}" alt="" style="width:24px;height:24px;object-fit:contain" />`;
+  return `<span>${app.icon || '📦'}</span>`;
+}
+
+function cardHtml(app, owned) {
+  const ops = owned ? ownedOps(app) : '';
+  return `
+    <div class="card ${owned ? 'owned' : ''}" data-id="${app.id}">
+      <div class="card-top">
+        <div class="card-icon">${iconHtml(app)}</div>
+        <div class="card-main">
+          <div class="card-title-row">
+            <span class="card-name">${app.name}</span>
+            <span class="tag-code">${app.code}</span>
+            <span class="card-corner">${statusPill(app)}</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-desc">${app.intro}</div>
+      <div class="card-foot">
+        <div class="card-author">
+          <span class="dot"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4zm0 2c-3.33 0-8 1.67-8 5v1h16v-1c0-3.33-4.67-5-8-5z"/></svg></span>
+          <span class="label">开发联系人：</span>
+          <span class="val">${app.contact}</span>
+        </div>
+        <span class="card-scope">${SCOPE_TEXT[app.scope]}</span>
+      </div>
+      ${owned ? `<div class="card-ops">${ops}</div>` : ''}
+    </div>`;
+}
+
+function ownedOps(app) {
+  let publishBtn = '';
+  if (app.status === 0) publishBtn = `<button class="btn-link" data-act="publish" data-id="${app.id}">发布</button>`;
+  else if (app.status === 1) publishBtn = `<button class="btn-link warn" data-act="offline" data-id="${app.id}">下线</button>`;
+  else publishBtn = `<button class="btn-link" data-act="republish" data-id="${app.id}">重新发布</button>`;
+  return `${publishBtn}
+    <button class="btn-link" data-act="edit" data-id="${app.id}">编辑</button>
+    <button class="btn-link danger" data-act="remove" data-id="${app.id}">删除</button>`;
+}
+
+function render() {
+  const wb = wbList(), ad = adList();
+  $('wbRoot').innerHTML = wb.map(a => cardHtml(a, false)).join('');
+  $('adRoot').innerHTML = ad.map(a => cardHtml(a, true)).join('');
+  $('wbEmpty').style.display = wb.length ? 'none' : 'block';
+  $('adEmpty').style.display = ad.length ? 'none' : 'block';
+  bindCards();
+}
+
+function bindCards() {
+  document.querySelectorAll('.card').forEach(card => {
+    const app = APPS.find(a => a.id === Number(card.dataset.id));
+    // 操作按钮
+    card.querySelectorAll('.btn-link').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        if (act === 'edit') { openModal(app); return; }
+        if (act === 'publish') { app.status = 1; app.allowed = true; render(); return; }
+        openConfirm(act, app);
+      };
+    });
+    // 非自建卡片点击跳转
+    const owned = app.createdBy === CURRENT_USER.id;
+    if (!owned) {
+      card.onclick = () => { if (app.status === 1 && app.allowed) window.open(app.domain, '_blank'); };
+      card.onmousemove = e => showTip(app, e);
+      card.onmouseleave = hideTip;
+    }
+  });
+}
+
+/* ================= 弹窗 ================= */
+function fillSelects() {
+  const ph = `<option value="" disabled selected>请选择</option>`;
+  $('fDepts').innerHTML = ph + MOCK_DEPTS.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  $('fUsers').innerHTML = ph + MOCK_USERS.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+}
+
+function updateIntroCount() {
+  const len = $('fIntro').value.length;
+  $('introCount').textContent = `${len}/1000`;
+}
+
+function openModal(app) {
+  editingId = app ? app.id : null;
+  $('modalTitle').textContent = app ? '编辑应用' : '新建应用';
+  $('fName').value = app?.name || '';
+  $('fCode').value = app?.code || '';
+  $('fCode').disabled = !!app;
+  $('fIcon').value = app?.icon && /^https?:|^\//.test(app.icon) ? app.icon : '';
+  $('fContact').value = app?.contact || '';
+  $('fDomain').value = app?.domain || '';
+  $('fIntro').value = app?.intro || '';
+  updateIntroCount();
+  const scope = String(app?.scope || 3);
+  document.querySelector(`input[name="scope"][value="${scope}"]`).checked = true;
+  fillSelects();
+  if (app) {
+    if (app.selectedUsers && app.selectedUsers[0]) $('fUsers').value = app.selectedUsers[0];
+    if (app.selectedDepts && app.selectedDepts[0]) $('fDepts').value = app.selectedDepts[0];
+  }
+  toggleScopeExtra();
+  $('modalMask').classList.add('show');
+}
+
+function closeModal() { $('modalMask').classList.remove('show'); editingId = null; }
+
+/* ================= 二次确认弹窗 ================= */
+let pending = null;
+const CONFIRM_MAP = {
+  offline:    { title: '下线',     desc: '确定下线该应用？下线后用户在工作台将不可见。', danger: false },
+  republish:  { title: '重新发布', desc: '确定重新发布该应用？发布后将在工作台对有权限用户可见。', danger: false },
+  remove:     { title: '删除',     desc: '确定删除该行记录？删除后不可恢复。', danger: true },
+};
+
+function openConfirm(act, app) {
+  pending = { act, app };
+  const cfg = CONFIRM_MAP[act];
+  $('confirmTitle').textContent = cfg.title;
+  $('confirmDesc').textContent = cfg.desc;
+  const okBtn = $('confirmOk');
+  okBtn.className = cfg.danger ? 'btn btn-danger' : 'btn btn-primary';
+  $('confirmMask').classList.add('show');
+}
+function closeConfirm() { $('confirmMask').classList.remove('show'); pending = null; }
+
+function execPending() {
+  if (!pending) return;
+  const { act, app } = pending;
+  if (act === 'offline') { app.status = 2; app.allowed = false; }
+  else if (act === 'republish') { app.status = 1; app.allowed = true; }
+  else if (act === 'remove') { app.deleted = true; }
+  closeConfirm();
+  render();
+}
+function toggleScopeExtra() {
+  const scope = document.querySelector('input[name="scope"]:checked')?.value;
+  $('scopeExtra').style.display = scope === '2' ? 'block' : 'none';
+}
+
+function collectForm() {
+  const scope = Number(document.querySelector('input[name="scope"]:checked').value);
+  return {
+    name: $('fName').value.trim(),
+    code: $('fCode').value.trim(),
+    icon: $('fIcon').value.trim() || '📦',
+    contact: $('fContact').value.trim(),
+    domain: $('fDomain').value.trim(),
+    intro: $('fIntro').value.trim(),
+    scope,
+    selectedUsers: $('fUsers').value ? [$('fUsers').value] : [],
+    selectedDepts: $('fDepts').value ? [$('fDepts').value] : [],
+  };
+}
+
+function saveModal() {
+  const form = collectForm();
+  if (!form.name || !form.code || !form.contact || !form.domain) { alert('请填写必填项（名称、编码、联系人、域名）'); return; }
+  if (APPS.some(a => a.code === form.code && a.id !== editingId && !a.deleted)) { alert('应用编码已存在，请更换'); return; }
+  if (editingId) {
+    Object.assign(APPS.find(a => a.id === editingId), form, { updatedAt: new Date().toLocaleString('zh-CN') });
+  } else {
+    APPS.push({ id: APPS.reduce((m, a) => Math.max(m, a.id), 0) + 1, ...form, status: 0, allowed: false, createdBy: CURRENT_USER.id, createdAt: new Date().toLocaleString('zh-CN') });
+  }
+  closeModal(); render();
+}
+
+/* ================= 提示 ================= */
+function showTip(app, e) {
+  $('tooltip').innerHTML = `
+    <div class="t-title">${app.name} <span style="color:#8f959e;font-weight:400">(${app.code})</span></div>
+    <div class="t-row">介绍：${app.intro}</div>
+    <div class="t-row">可见范围：${SCOPE_TEXT[app.scope]}　·　状态：${STATUS_TEXT[app.status]}</div>
+    <div class="t-row">开发联系人：${app.contact}　·　地址：${app.domain}</div>`;
+  $('tooltip').style.display = 'block';
+  $('tooltip').style.left = Math.min(e.clientX + 16, window.innerWidth - 280) + 'px';
+  $('tooltip').style.top = Math.min(e.clientY + 16, window.innerHeight - 140) + 'px';
+}
+function hideTip() { $('tooltip').style.display = 'none'; }
+
+/* ================= 事件 ================= */
+$('globalKeyword').oninput = e => { keyword = e.target.value; render(); };
+$('newAppBtn').onclick = () => openModal(null);
+$('modalClose').onclick = closeModal;
+$('modalCancel').onclick = closeModal;
+$('modalSave').onclick = saveModal;
+$('modalMask').onclick = e => { if (e.target === $('modalMask')) closeModal(); };
+document.querySelectorAll('input[name="scope"]').forEach(r => r.onchange = toggleScopeExtra);
+$('fIntro').oninput = updateIntroCount;
+$('confirmCancel').onclick = closeConfirm;
+$('confirmOk').onclick = execPending;
+$('confirmMask').onclick = e => { if (e.target === $('confirmMask')) closeConfirm(); };
+
+render();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->
